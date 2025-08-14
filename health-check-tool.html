@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IT Infrastructure Health Check Tool</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 font-sans">
+  <div id="root"></div>
+  <script type="text/babel">
+    // Defining the survey questions
+    const questions = [
+      {
+        id: 1,
+        section: "Your details",
+        text: "First Name*",
+        type: "text",
+        required: true,
+      },
+      {
+        id: 2,
+        section: "Your details",
+        text: "Last Name*",
+        type: "text",
+        required: true,
+      },
+      {
+        id: 3,
+        section: "Your details",
+        text: "Contact Phone*",
+        type: "text",
+        required: true,
+      },
+      {
+        id: 4,
+        section: "Your details",
+        text: "Email*",
+        type: "email",
+        required: true,
+      },
+      {
+        id: 5,
+        section: "About your organization",
+        text: "Do you have employees that work from home, from other offices or on the road?",
+        type: "radio",
+        options: ["All office based", "Some office/some remote", "All remote/work from home"],
+        required: true,
+      },
+      {
+        id: 6,
+        section: "About your organization",
+        text: "How many locations do you operate from?",
+        type: "radio",
+        options: ["1", "2", "3", "4", "5+"],
+        required: true,
+      },
+      {
+        id: 7,
+        section: "About your organization",
+        text: "Who in your organisation or external do you call to fix IT related issues?",
+        type: "radio",
+        options: ["Yourself", "Internal staff", "Internal IT Staff", "Help desk", "Call out"],
+        required: true,
+      },
+      {
+        id: 8,
+        section: "About your organization",
+        text: "How many in-house technical staff do you have?",
+        type: "radio",
+        options: ["None", "1", "2", "3", "4", "5+"],
+        required: true,
+      },
+      {
+        id: 9,
+        section: "About your technology",
+        text: "How confident are you that your current technical set up provides your business with reliable tools to operate?",
+        type: "radio",
+        options: ["Extremely", "Fairly", "Neutral", "Not very", "Not at all"],
+        required: true,
+      },
+      {
+        id: 10,
+        section: "About your technology",
+        text: "How often do you have phone or internet issues?",
+        type: "radio",
+        options: ["Hourly", "Daily", "Weekly", "Monthly", "Yearly"],
+        required: true,
+      },
+      {
+        id: 11,
+        section: "About your technology",
+        text: "Roughly how much time spent a month trying to fix issues that arise?",
+        type: "radio",
+        options: ["Less than 30 minutes", "Less than an hour", "Less than a day", "Less than a week", "More than a week"],
+        required: true,
+      },
+      {
+        id: 12,
+        section: "About your technology",
+        text: "Do you have peace of mind about the disaster recovery measures in place regarding your company data?",
+        type: "radio",
+        options: ["Complete", "Some-reservations", "Neutral", "Not much", "None"],
+        required: true,
+      },
+      {
+        id: 13,
+        section: "About your technology",
+        text: "How often do you have all your systems and data backed up?",
+        type: "radio",
+        options: ["Never", "Daily", "Weekly", "Monthly", "Quarterly", "Yearly"],
+        required: true,
+      },
+      {
+        id: 14,
+        section: "About your technology",
+        text: "How often do you call on an external IT Support company or individual?",
+        type: "radio",
+        options: ["Never", "Daily", "Weekly", "Monthly", "Quarterly", "Yearly"],
+        required: true,
+      },
+      {
+        id: 15,
+        section: "About your technology",
+        text: "How often do you review your IT Infrastructure and efficiency?",
+        type: "radio",
+        options: ["Never", "Daily", "Weekly", "Monthly", "Quarterly", "Yearly"],
+        required: true,
+      },
+      {
+        id: 16,
+        section: "About your technology",
+        text: "How often have you experienced an IT Crash or extended downtime of your IT Systems or Telephones?",
+        type: "radio",
+        options: ["Never", "Daily", "Weekly", "Monthly", "Quarterly", "Yearly"],
+        required: true,
+      },
+      {
+        id: 17,
+        section: "About your technology",
+        text: "How secure do you feel your organisation is protected against viruses and cyber attacks?",
+        type: "radio",
+        options: ["Very", "Fairly", "Neutral", "Not very", "Not at all"],
+        required: true,
+      },
+      {
+        id: 18,
+        section: "About your technology",
+        text: "What are the things that you would like to improve with your business technology?",
+        type: "checkbox",
+        options: ["Phone system", "Internet speed", "CRM/Database", "Processes", "PC’s", "Security", "Other"],
+        required: true,
+      },
+      {
+        id: 19,
+        section: "About your technology",
+        text: "Other (specify for business technology improvements)",
+        type: "textarea",
+        required: false,
+      },
+      {
+        id: 20,
+        section: "About your technology",
+        text: "What is the key focus of technology at your organisation in the next 12 months?",
+        type: "checkbox",
+        options: ["Internet/Wifi", "Telephones/Conferencing", "IT Network", "Data Storage", "Other"],
+        required: true,
+      },
+      {
+        id: 21,
+        section: "About your technology",
+        text: "Other (specify for key technology focus)",
+        type: "textarea",
+        required: false,
+      },
+      {
+        id: 22,
+        section: "Additional information",
+        text: "As a business owner/operator do you require information on your business analytics? (uptime/downtime, inbound/outbound calls etc)",
+        type: "radio",
+        options: ["Very", "Fairly", "Neutral", "Not very", "Not at all"],
+        required: true,
+      },
+      {
+        id: 23,
+        section: "Additional information",
+        text: "Have you ever had an end-to-end business technology audit?",
+        type: "radio",
+        options: ["Yes", "No"],
+        required: true,
+      },
+      {
+        id: 24,
+        section: "Additional information",
+        text: "If yes, when was the last audit?",
+        type: "radio",
+        options: ["This month", "Last month", "3 - 6 months", "6 - 12 months"],
+        required: false,
+      },
+      {
+        id: 25,
+        section: "Additional information",
+        text: "Would you like to book a free on-site Technical Health Check and Audit?",
+        type: "radio",
+        options: ["Yes", "No"],
+        required: true,
+      },
+    ];
+
+    // Defining the HealthCheckForm component
+    function HealthCheckForm() {
+      const [answers, setAnswers] = React.useState({});
+      const [submitted, setSubmitted] = React.useState(false);
+      const [error, setError] = React.useState(null);
+
+      // Handling input changes
+      const handleAnswer = (questionId, value) => {
+        setAnswers({ ...answers, [questionId]: value });
+      };
+
+      // Handling checkbox changes
+      const handleCheckbox = (questionId, option, checked) => {
+        const current = answers[questionId] ? [...answers[questionId]] : [];
+        if (checked) {
+          current.push(option);
+        } else {
+          const index = current.indexOf(option);
+          if (index > -1) current.splice(index, 1);
+        }
+        setAnswers({ ...answers, [questionId]: current });
+      };
+
+      // Handling form submission
+      const handleSubmit = async () => {
+        // Validate required fields
+        for (const q of questions) {
+          if (q.required && !answers[q.id]) {
+            setError(`Please answer: ${q.text}`);
+            return;
+          }
+          if (q.id === 24 && answers[23] === "Yes" && !answers[24]) {
+            setError("Please specify when the last audit was conducted.");
+            return;
+          }
+        }
+        try {
+          // Sending data to backend
+          const response = await fetch('http://localhost:3000/api/submit', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ answers, date: new Date().toISOString() }),
+          });
+          if (!response.ok) throw new Error('Failed to save results');
+          setSubmitted(true);
+          setError(null);
+        } catch (err) {
+          setError('Error saving results. Please try again.');
+        }
+      };
+
+      // Calculating score (excluding text, textarea, and checkbox fields)
+      const calculateScore = () => {
+        let score = 0;
+        const scorableQuestions = questions.filter(
+          (q) => q.type === "radio" && ![23, 24, 25].includes(q.id)
+        );
+        scorableQuestions.forEach((q) => {
+          const answer = answers[q.id];
+          if (!answer) return;
+          const optimal = ["All office based", "1", "Internal IT Staff", "None", "Extremely", "Yearly", "Less than 30 minutes", "Complete", "Daily", "Never", "Very"];
+          const moderate = ["Some office/some remote", "2", "3", "Internal staff", "Help desk", "Fairly", "Monthly", "Less than an hour", "Less than a day", "Some-reservations", "Weekly", "Quarterly", "Neutral"];
+          const planned = ["Planned"];
+          if (optimal.includes(answer)) score += 8.33;
+          else if (moderate.includes(answer) || planned.includes(answer)) score += 4.16;
+        });
+        return Math.round(score);
+      };
+
+      // Generating recommendation
+      const getRecommendation = (score) => {
+        if (score >= 80) return "Your IT infrastructure is robust. Continue maintaining high standards.";
+        if (score >= 50) return "Your IT systems are moderately prepared. Consider enhancing backup and training programs.";
+        return "Significant improvements are needed in your IT infrastructure. Contact us for a detailed assessment.";
+      };
+
+      // Generating PDF report
+      const generatePDF = () => {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        doc.setFontSize(16);
+        doc.text("IT Infrastructure Health Check Report", 20, 20);
+        doc.setFontSize(12);
+        doc.text(`Name: ${answers[1] || ''} ${answers[2] || ''}`, 20, 30);
+        doc.text(`Email: ${answers[4] || ''}`, 20, 40);
+        doc.text(`Date: ${new Date().toLocaleDateString()}`, 20, 50);
+        doc.text(`Score: ${calculateScore()} / 100`, 20, 60);
+        let y = 70;
+        questions.forEach((q) => {
+          doc.text(`${q.section} - ${q.text}: ${Array.isArray(answers[q.id]) ? answers[q.id].join(", ") : (answers[q.id] || "Not answered")}`, 20, y);
+          y += 10;
+        });
+        doc.text("Recommendation:", 20, y);
+        doc.text(getRecommendation(calculateScore()), 20, y + 10);
+        doc.save("health_check_report.pdf");
+      };
+
+      // Rendering survey form
+      if (!submitted) {
+        return (
+          <div className="max-w-3xl mx-auto p-8 bg-white rounded-lg shadow-lg mt-10">
+            <h1 className="text-3xl font-bold mb-6 text-center text-gray-800">IT Infrastructure Health Check</h1>
+            {error && <p className="text-red-500 mb-4 text-center">{error}</p>}
+            {["Your details", "About your organization", "About your technology", "Additional information"].map((section) => (
+              <div key={section} className="mb-8">
+                <h2 className="text-2xl font-semibold mb-4 text-gray-700">{section}</h2>
+                {questions.filter((q) => q.section === section).map((question) => (
+                  <div key={question.id} className="mb-6">
+                    <p className="text-gray-700 mb-3 font-medium">{question.text} {question.required && <span className="text-red-500">*</span>}</p>
+                    {question.type === "text" || question.type === "email" ? (
+                      <input
+                        type={question.type}
+                        className="w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        value={answers[question.id] || ""}
+                        onChange={(e) => handleAnswer(question.id, e.target.value)}
+                        placeholder={`Enter your ${question.text}`}
+                      />
+                    ) : question.type === "textarea" ? (
+                      <textarea
+                        className="w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        value={answers[question.id] || ""}
+                        onChange={(e) => handleAnswer(question.id, e.target.value)}
+                        placeholder="Enter details"
+                        rows="4"
+                      />
+                    ) : question.type === "checkbox" ? (
+                      <div className="flex flex-wrap gap-3">
+                        {question.options.map((option) => (
+                          <label key={option} className="flex items-center">
+                            <input
+                              type="checkbox"
+                              className="mr-2"
+                              checked={answers[question.id]?.includes(option) || false}
+                              onChange={(e) => handleCheckbox(question.id, option, e.target.checked)}
+                            />
+                            <span>{option}</span>
+                          </label>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="flex flex-wrap gap-3">
+                        {question.options.map((option) => (
+                          <button
+                            key={option}
+                            className={`px-4 py-2 rounded-lg transition-colors ${
+                              answers[question.id] === option
+                                ? "bg-blue-600 text-white"
+                                : "bg-gray-200 text-gray-700 hover:bg-gray-300"
+                            }`}
+                            onClick={() => handleAnswer(question.id, option)}
+                          >
+                            {option}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            ))}
+            <button
+              className="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 transition-colors"
+              onClick={handleSubmit}
+            >
+              Submit
+            </button>
+          </div>
+        );
+      }
+
+      // Rendering results
+      const score = calculateScore();
+      return (
+        <div className="max-w-3xl mx-auto p-8 bg-white rounded-lg shadow-lg mt-10">
+          <h1 className="text-3xl font-bold mb-6 text-center text-gray-800">Health Check Results</h1>
+          <p className="text-gray-700 mb-2"><strong>Name:</strong> {answers[1]} {answers[2]}</p>
+          <p className="text-gray-700 mb-2"><strong>Email:</strong> {answers[4]}</p>
+          <p className="text-gray-700 mb-2"><strong>Score:</strong> {score} / 100</p>
+          <p className="text-gray-700 mb-4"><strong>Recommendation:</strong> {getRecommendation(score)}</p>
+          <h2 className="text-xl font-semibold mb-3 text-gray-800">Your Answers:</h2>
+          {questions.map((question) => (
+            <p key={question.id} className="text-gray-700 mb-2">
+              <strong>{question.section} - {question.text}</strong>: {Array.isArray(answers[question.id]) ? answers[question.id].join(", ") : (answers[question.id] || "Not answered")}
+            </p>
+          ))}
+          <button
+            className="w-full bg-green-600 text-white py-3 rounded-lg hover:bg-green-700 transition-colors mt-6"
+            onClick={generatePDF}
+          >
+            Download Report as PDF
+          </button>
+        </div>
+      );
+    }
+
+    // Rendering the app
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<HealthCheckForm />);
+  </script>
+</body>
+</html>

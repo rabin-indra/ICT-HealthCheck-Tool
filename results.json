@@ -1,0 +1,37 @@
+[
+  {
+    "id": 1,
+    "answers": {
+      "1": "Rabindra ",
+      "2": "Sapkota ",
+      "3": "0415240506",
+      "4": "rabindra.sapkota321@gmail.com",
+      "5": "Some office/some remote",
+      "6": "3",
+      "7": "Internal IT Staff",
+      "8": "2",
+      "9": "Neutral",
+      "10": "Daily",
+      "11": "Less than a day",
+      "12": "Some-reservations",
+      "13": "Weekly",
+      "14": "Weekly",
+      "15": "Weekly",
+      "16": "Weekly",
+      "17": "Neutral",
+      "18": [
+        "CRM/Database",
+        "Processes",
+        "Security"
+      ],
+      "20": [
+        "IT Network",
+        "Data Storage"
+      ],
+      "22": "Very",
+      "23": "No",
+      "25": "Yes"
+    },
+    "date": "2025-08-14T04:13:56.924Z"
+  }
+]
